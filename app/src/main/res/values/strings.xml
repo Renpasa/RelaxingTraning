@@ -201,6 +201,9 @@
     <string name="garmin_health_charts">Garmin Health Charts</string>
     <string name="refresh_charts">Refresh Charts</string>
     <string name="all_charts_refreshed">All charts refreshed.</string>
+    <string name="check_bluetooth_message">Check Bluetooth Message.</string>
+    <string name="change_data_flag">Change data saving flag.</string>
+    <string name="select_device">Select device.</string>
 
     <string name="bluetooth_frag_title">Select a Garmin Device</string>
     <string name="location_service_not_available">Location services are not currently available, please try again later.</string>

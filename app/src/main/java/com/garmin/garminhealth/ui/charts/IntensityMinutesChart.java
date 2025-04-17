@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -49,10 +50,14 @@ public class IntensityMinutesChart extends GHLineChart {
     public void updateChart(ChartData data, long updateTime)
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getIntensityMinutes() != null) {
-            ChartData moderateData = new ChartData(((RealTimeChartData)data).getIntensityMinutes().getDailyModerateMinutes(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "intensityMinutes", new int[]{((RealTimeChartData)data).getIntensityMinutes().getDailyModerateMinutes(),
+                            ((RealTimeChartData)data).getIntensityMinutes().getDailyVigorousMinutes()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData moderateData = new ChartData(((RealTimeChartData)data).getIntensityMinutes().getDailyModerateMinutes(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(moderateData, getContext().getString(R.string.moderate_intensity_minutes_dataSet));
 
-            ChartData vigorousData = new ChartData(((RealTimeChartData)data).getIntensityMinutes().getDailyVigorousMinutes(), updateTime - PROTECTED_StartTime);
+            ChartData vigorousData = new ChartData(((RealTimeChartData)data).getIntensityMinutes().getDailyVigorousMinutes(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(vigorousData, getContext().getString(R.string.vigorous_intensity_minutes_dataSet));
 
             updateGHChart(vigorousData);

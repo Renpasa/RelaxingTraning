@@ -10,6 +10,7 @@
         android:roundIcon="@drawable/health_logo"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
+        android:requestLegacyExternalStorage="true"
         tools:ignore="GoogleAppIndexingWarning">
         <activity
             android:name=".UsbTransferActivity"
@@ -99,7 +100,10 @@
     </application>
     <permission
         android:name="${applicationId}.permission.RECEIVE_BROADCASTS"
-        android:protectionLevel="normal" /> <!-- Android 12 Bluetooth Permissions -->
+        android:protectionLevel="normal" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" /> <!-- Android 12 Bluetooth Permissions -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
@@ -124,9 +128,12 @@
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" /> <!-- Permission needed for Android Oreo call handling -->
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- Permission needed to reject incoming phone calls -->

@@ -55,7 +55,8 @@ public class GarminHealthServiceReceiver extends BroadcastReceiver
                 case AbstractGarminHealth
                         .ACTION_SERVICE_PROCESS_DIED:
                     Toast.makeText(context, "Garmin Health service process died unexpectedly.", Toast.LENGTH_LONG).show();
-                    String license = "<YOUR_LICENSE_HERE>";
+                    //String license =  "EoACppbfk71Mz2cjUKTjm6Zii61uYBG6fMzNtlqkmtH+l2yznHmLbn9mN6MwRnlbI+SrWvywImrPpHOMjFnyelpN7yRHYkP04/wDxFPJ9AJtgsnwPz/TblUome77s2R1COvjEFnkd+dV7qK0foaC6ZzqiR31XebjWmDVmfQlpVS4XjPhN5NI+AOy3aj5MlP/COPTHklHKNtyL2U8q+z8+vbCG8fixngGvbVa8MaE3a1Agv2xt7B/fqtZgGZes4iFklV67GgzrA4yjMLSOBZ4hxeRVyHVT5WiqTdfxkuGwgtrW/nUUI2zD9HCE3gfgr/dILhaKuaStApZqtFm/2kqCZTTiBiYmJaorjIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+                    String license =  "EoAClZP9y02pfyGW3rRNWrLZpzNP64YSGE2ZqjGyj0wTi+LBCQqPZ+IQ3Puczuxns6Xty5rlmToPsqQFBwQQVcPDmaMV4UOkxAtzf6/8/LOTUbwuZjMIhYAJ00oM9DaRSQ+420KqrPf9YWHOR1ZwiB6jFoL/AYiHZgOSNm+szDycl4IqbeTxfUvuYwDDVlsBVOC0+NSV4nMC706lNieT87/J1vSVQBMDB/qCdyJ9fzXITijNVimsfNimWQb+bM7+wTUr1euv7iM0SIDh0Cup82XXzseSS1gmdbnBU7TeH3EJ2FPvf+cj1cO0g1LkngB5jEkI+ROcJvv0Z+N7x7IUiiJImRiYuLr2yzIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
 
                     GarminHealth.initialize(context, license);
                     break;

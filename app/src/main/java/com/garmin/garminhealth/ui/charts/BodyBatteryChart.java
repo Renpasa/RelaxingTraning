@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -62,7 +63,10 @@ public class BodyBatteryChart extends GHLineChart
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getBodyBattery() != null)
         {
-            ChartData result = new ChartData(((RealTimeChartData)data).getBodyBattery().getBodyBatteryLevel(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "bodyBattery", new int[]{((RealTimeChartData)data).getBodyBattery().getBodyBatteryLevel()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getBodyBattery().getBodyBatteryLevel(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.bodyBattery_dataSet));
             updateGHChart(result);
         }

@@ -6,15 +6,18 @@ import android.content.Context;
 import android.os.Environment;
 import android.util.Log;
 
+import com.garmin.garminhealth.util.DateUtil;
 import com.garmin.health.GarminHealth;
 import com.garmin.health.HealthSDKLogging;
 import com.garmin.health.LoggingLevel;
 import com.google.common.io.ByteStreams;
+import com.google.gson.Gson;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Calendar;
 
 /*
  * Copyright (c) 2017 Garmin International. All Rights Reserved.
@@ -36,6 +39,7 @@ import java.io.InputStream;
  */
 public class MyApplication extends Application
 {
+
     public void onCreate()
     {
         super.onCreate();

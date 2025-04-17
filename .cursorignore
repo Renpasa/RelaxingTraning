@@ -1,0 +1,25 @@
+# 忽略单一文件
+config.json
+# 忽略整个目录
+dist/
+# 忽略所有 .log 文件
+*.log
+``` :contentReference[oaicite:1]{index=1}  
+# 忽略整个仓库
+*
+# 但不忽略 app 目录
+!app/
+# 忽略任意子目录下的 logs
+**/logs
+``` :contentReference[oaicite:2]{index=2}  
+# 不要让 AI 看到数据库凭证
+credentials.json
+secrets.env
+``` :contentReference[oaicite:3]{index=3}  
+node_modules/
+build/
+*.dll
+``` :contentReference[oaicite:4]{index=4}  
+# 默认忽略 .env，若想让 Cursor 访问可写
+!.env
+``` :contentReference[oaicite:5]{index=5}  

@@ -58,6 +58,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+
 /**
  * Shows a list of paired Garmin devices. It also provides a way to perform bluetooth scanning and to add a new device.
  *
@@ -78,6 +79,7 @@ public class PairedDevicesDialogFragment extends HealthSdkFragment implements
     private final Set<Device> mDeviceList = new HashSet<>();
 
     private ListView mPairedDevicesList;
+
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState)

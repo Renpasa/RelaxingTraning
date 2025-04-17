@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -59,9 +60,15 @@ public class HeartRateChart extends GHLineChart {
     @Override
     public void updateChart(ChartData data, long updateTime) {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getHeartRate() != null) {
-            ChartData current = new ChartData(((RealTimeChartData)data).getHeartRate().getCurrentHeartRate(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "heartRate", new int[]{((RealTimeChartData)data).getHeartRate().getCurrentHeartRate()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "restingHeartRate", new int[]{((RealTimeChartData)data).getHeartRate().getCurrentRestingHeartRate()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData current = new ChartData(((RealTimeChartData)data).getHeartRate().getCurrentHeartRate(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(current, getContext().getString(R.string.hr_dataSet));
-            ChartData resting = new ChartData(((RealTimeChartData)data).getHeartRate().getCurrentRestingHeartRate(), updateTime - PROTECTED_StartTime);
+            ChartData resting = new ChartData(((RealTimeChartData)data).getHeartRate().getCurrentRestingHeartRate(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(resting, getContext().getString(R.string.hr_resting_dataSet));
             updateGHChart(current);
         }

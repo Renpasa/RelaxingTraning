@@ -32,6 +32,7 @@ import java.util.List;
 
 public abstract class GHLineChart extends LineChart
 {
+    public static final String APP_START_TIME = "appStartTime";
     private static final int MAX_VISIBLE_VALUE_COUNT = 30;
     private static final int MAX_X_DATA_COUNT = 1000;
     private static final int X_MAX_LANDSCAPE = 20;

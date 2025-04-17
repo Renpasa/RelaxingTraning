@@ -6,24 +6,22 @@
               android:orientation="vertical">
 
   <androidx.appcompat.widget.Toolbar
-    android:id="@+id/chart_toolbar"
-    android:layout_width="match_parent"
-    android:layout_height="?attr/actionBarSize"
-    android:background="?attr/colorPrimary"
-    android:elevation="4dp"
-    android:theme="@style/ToolbarStyle" />
+      android:id="@+id/chart_toolbar"
+      android:layout_width="match_parent"
+      android:layout_height="?attr/actionBarSize"
+      android:background="?attr/colorPrimary"
+      android:elevation="4dp"
+      android:theme="@style/ToolbarStyle" />
 
-  <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-              xmlns:tools="http://schemas.android.com/tools"
-              android:layout_width="match_parent"
+  <ScrollView
+      android:layout_width="match_parent"
               android:layout_height="match_parent"
               tools:layout_editor_absoluteX="0dp"
               tools:layout_editor_absoluteY="0dp">
 
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                  xmlns:tools="http://schemas.android.com/tools"
-                  android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="match_parent"
                   android:layout_height="match_parent"
                   android:layout_marginLeft="5dp"
                   android:layout_marginRight="5dp"
@@ -35,16 +33,15 @@
         style="@style/ChartCardStyle"
         android:id="@+id/hr_chart_card">
 
-        <LinearLayout style="@style/ChartLayoutStyle"
-                      xmlns:android="http://schemas.android.com/apk/res/android"
-                      xmlns:tools="http://schemas.android.com/tools">
+        <LinearLayout style="@style/ChartLayoutStyle">
           <TextView
             android:id="@+id/hr_text"
             style="@style/ChartHeadingStyle"
             android:text="@string/hr_description" />
+
           <com.garmin.garminhealth.ui.charts.HeartRateChart
-            android:id="@+id/hr_chart"
-            style="@style/ChartStyle" />
+              android:id="@+id/hr_chart"
+              style="@style/ChartStyle" />
         </LinearLayout>
 
 

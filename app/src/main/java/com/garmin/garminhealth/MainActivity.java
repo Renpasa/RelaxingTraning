@@ -13,6 +13,8 @@ import android.widget.Toast;
 
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
@@ -27,7 +29,10 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.SettableFuture;
 
+import java.io.File;
 import java.util.concurrent.ExecutionException;
+
+import com.unity3d.player.UnityPlayer;
 
 /*
  * Copyright (c) 2017 Garmin International. All Rights Reserved.
@@ -52,12 +57,17 @@ public class MainActivity extends HealthSdkActivity
 {
     private static final String TAG = "MainActivity";
 
+    private static final int MY_PERMISSIONS_REQUEST_EXTERNAL_STORAGE = 123;
+
     private static final String BROADCAST_PERMISSION_SUFFIX =
             ".permission.RECEIVE_BROADCASTS";
 
     private static final String[] permissions = new String[] {
             permission.WRITE_EXTERNAL_STORAGE,
             permission.READ_CONTACTS,
+            permission.READ_EXTERNAL_STORAGE,
+            permission.MANAGE_EXTERNAL_STORAGE,
+            permission.MOUNT_UNMOUNT_FILESYSTEMS
     };
 
     private static final String[] ble_permissions = Build.VERSION.SDK_INT >= 31 ? new String[] {
@@ -72,7 +82,8 @@ public class MainActivity extends HealthSdkActivity
 
     private SettableFuture<Void> mPermissionFuture;
 
-    @SuppressLint("NewApi")
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -221,7 +232,9 @@ public class MainActivity extends HealthSdkActivity
     @Override
     public String provideLicenseString()
     {
-        return "EoACGsrSWO/W8eo5CdNNUmC3Hze0gClmEAX7is5OJBJmiU7cBV4rZhvbkA4ILzN0KMH5saWYT60xRsDY6+bdIeNg2NBSB0K737dgDH1cI1us3uEoX9FKhttHqg5A7RkxDeAC+tG909HOTmcgd0hEW88A46O/Hm0xTQxBRI3DSrCIyn9zjF3fLqePnO1ddy+oT29GdpDpA205Ho6QMQR+FuG76lIqH+KPT8ScRakzLSqrvzij0ocB7dj+SKoqFSugIi1/QkYR5HSX72mlbGfiHgc0wz/V1ar9Ch0QhmUi5vy6MZ38BCZQEiIOd7YcfP0QQMkENIa/ESKrB2bUi2B2TDd+KRiAqOjiizEiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+        //return "EoACppbfk71Mz2cjUKTjm6Zii61uYBG6fMzNtlqkmtH+l2yznHmLbn9mN6MwRnlbI+SrWvywImrPpHOMjFnyelpN7yRHYkP04/wDxFPJ9AJtgsnwPz/TblUome77s2R1COvjEFnkd+dV7qK0foaC6ZzqiR31XebjWmDVmfQlpVS4XjPhN5NI+AOy3aj5MlP/COPTHklHKNtyL2U8q+z8+vbCG8fixngGvbVa8MaE3a1Agv2xt7B/fqtZgGZes4iFklV67GgzrA4yjMLSOBZ4hxeRVyHVT5WiqTdfxkuGwgtrW/nUUI2zD9HCE3gfgr/dILhaKuaStApZqtFm/2kqCZTTiBiYmJaorjIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+        return "EoAClZP9y02pfyGW3rRNWrLZpzNP64YSGE2ZqjGyj0wTi+LBCQqPZ+IQ3Puczuxns6Xty5rlmToPsqQFBwQQVcPDmaMV4UOkxAtzf6/8/LOTUbwuZjMIhYAJ00oM9DaRSQ+420KqrPf9YWHOR1ZwiB6jFoL/AYiHZgOSNm+szDycl4IqbeTxfUvuYwDDVlsBVOC0+NSV4nMC706lNieT87/J1vSVQBMDB/qCdyJ9fzXITijNVimsfNimWQb+bM7+wTUr1euv7iM0SIDh0Cup82XXzseSS1gmdbnBU7TeH3EJ2FPvf+cj1cO0g1LkngB5jEkI+ROcJvv0Z+N7x7IUiiJImRiYuLr2yzIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+
     }
 
     @Override

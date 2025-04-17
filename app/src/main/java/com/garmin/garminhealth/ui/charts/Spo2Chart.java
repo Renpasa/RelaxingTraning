@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -62,7 +63,10 @@ public class Spo2Chart extends GHLineChart
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getSpo2() != null)
         {
-            ChartData result = new ChartData(((RealTimeChartData)data).getSpo2().getSpo2Reading(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "SPO2", new int[]{((RealTimeChartData)data).getSpo2().getSpo2Reading()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getSpo2().getSpo2Reading(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.spo2_dataSet));
             updateGHChart(result);
         }

@@ -22,8 +22,8 @@ import com.garmin.health.customlog.LoggedZeroCrossingData;
  */
 public class ChartData
 {
-    private LoggedZeroCrossingData mZcLog;
     private Object mLog;
+    private LoggedZeroCrossingData mZcLog;
 
     private long mTimestamp;
     private float mDataPoint;

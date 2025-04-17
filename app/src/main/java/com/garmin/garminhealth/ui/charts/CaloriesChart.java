@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -55,9 +56,12 @@ public class CaloriesChart extends GHLineChart {
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getCalories() != null)
         {
-            ChartData total = new ChartData(((RealTimeChartData)data).getCalories().getCurrentTotalCalories(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "calories", new int[]{((RealTimeChartData)data).getCalories().getCurrentTotalCalories(), ((RealTimeChartData)data).getCalories().getCurrentActiveCalories()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData total = new ChartData(((RealTimeChartData)data).getCalories().getCurrentTotalCalories(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(total, getContext().getString(R.string.total_calories_dataSet));
-            ChartData active = new ChartData(((RealTimeChartData)data).getCalories().getCurrentActiveCalories(), updateTime - PROTECTED_StartTime);
+            ChartData active = new ChartData(((RealTimeChartData)data).getCalories().getCurrentActiveCalories(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(active, getContext().getString(R.string.active_calories_dataSet));
             updateGHChart(active);
         }

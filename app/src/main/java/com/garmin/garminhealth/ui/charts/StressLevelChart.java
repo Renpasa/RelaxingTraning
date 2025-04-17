@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -54,7 +55,10 @@ public class StressLevelChart extends GHLineChart
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getStress() != null)
         {
-            ChartData result = new ChartData(((RealTimeChartData)data).getStress().getStressScore(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "stressLevel", new int[]{((RealTimeChartData)data).getStress().getStressScore()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getStress().getStressScore(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.stress_dataSet));
             updateGHChart(result);
         }

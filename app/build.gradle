@@ -34,6 +34,10 @@ android {
         }
     }
 
+    afterEvaluate {
+        generateReleaseBuildConfig.enabled = false
+        generateDebugBuildConfig.enabled = false
+    }
 
     compileOptions {
 
@@ -106,7 +110,8 @@ dependencies {
     implementation "net.zetetic:android-database-sqlcipher:4.3.0" //
     implementation "androidx.room:room-runtime:2.4.3" //
     implementation "androidx.room:room-guava:2.4.3"
-    implementation fileTree(dir: 'libs/', include: ['*.aar', '*.jar'], exclude: [])
+    implementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'], exclude: [])
+    implementation files('libs\\classes.jar')
     //
 
     //// END SDK DEPENDENCIES ////

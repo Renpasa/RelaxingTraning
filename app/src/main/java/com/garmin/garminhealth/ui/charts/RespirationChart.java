@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -61,7 +62,10 @@ public class RespirationChart extends GHLineChart
     {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getRespiration() != null)
         {
-            ChartData result = new ChartData(((RealTimeChartData)data).getRespiration().getRespirationRate(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "respiration", new int[]{((RealTimeChartData)data).getRespiration().getRespirationRate()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getRespiration().getRespirationRate(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.respiration_dataSet));
             updateGHChart(result);
         }

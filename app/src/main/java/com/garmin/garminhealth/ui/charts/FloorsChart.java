@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -54,9 +55,12 @@ public class FloorsChart extends GHLineChart {
     @Override
     public void updateChart(ChartData data, long updateTime) {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getAscent() != null) {
-            ChartData climbed = new ChartData(((RealTimeChartData)data).getAscent().getCurrentMetersClimbed(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "floors", new int[]{((RealTimeChartData)data).getAscent().getCurrentMetersClimbed(), ((RealTimeChartData)data).getAscent().getCurrentMetersDescended()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData climbed = new ChartData(((RealTimeChartData)data).getAscent().getCurrentMetersClimbed(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(climbed, getContext().getString(R.string.floors_climbed_dataSet));
-            ChartData descended = new ChartData(((RealTimeChartData)data).getAscent().getCurrentMetersClimbed(), updateTime - PROTECTED_StartTime);
+            ChartData descended = new ChartData(((RealTimeChartData)data).getAscent().getCurrentMetersDescended(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(descended, getContext().getString(R.string.floors_descended_dataSet));
             updateGHChart(descended);
         }

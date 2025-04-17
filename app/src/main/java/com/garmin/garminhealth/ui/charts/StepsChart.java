@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -53,9 +54,12 @@ public class StepsChart extends GHLineChart {
     @Override
     public void updateChart(ChartData data, long updateTime) {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getSteps() != null){
-            ChartData result = new ChartData(((RealTimeChartData)data).getSteps().getCurrentStepCount(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "steps", new int[]{((RealTimeChartData)data).getSteps().getCurrentStepCount()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getSteps().getCurrentStepCount(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.steps_dataSet));
-            ChartData goal = new ChartData(((RealTimeChartData)data).getSteps().getCurrentStepGoal(), updateTime - PROTECTED_StartTime);
+            ChartData goal = new ChartData(((RealTimeChartData)data).getSteps().getCurrentStepGoal(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(goal, getContext().getString(R.string.steps_goal_dataSet));
             updateGHChart(result);
         }

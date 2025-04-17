@@ -1,6 +1,8 @@
 package com.garmin.garminhealth.ui;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothDevice;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Point;
@@ -9,14 +11,21 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Display;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.Toast;
 
 import com.garmin.device.realtime.RealTimeDataType;
 import com.garmin.device.realtime.RealTimeResult;
 import com.garmin.device.realtime.listeners.RealTimeDataListener;
+import com.garmin.garminhealth.AcceptThread;
+import com.garmin.garminhealth.LabGarminData;
+import com.garmin.garminhealth.MainActivity;
+import com.garmin.garminhealth.OtherDeviceBluetoothManager;
 import com.garmin.garminhealth.R;
 import com.garmin.garminhealth.devices.PairedDevicesDialogFragment;
 import com.garmin.garminhealth.ui.charts.AccelerometerChart;
@@ -41,11 +50,17 @@ import com.github.mikephil.charting.listener.ChartTouchListener;
 import com.github.mikephil.charting.listener.OnChartGestureListener;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
@@ -55,6 +70,8 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
+
+import org.checkerframework.checker.units.qual.Current;
 
 public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDataListener
 {
@@ -78,9 +95,13 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
     private BodyBatteryChart bodyBatteryChart;
     private RespirationChart respirationChart;
 
-    private long startTime;
+    public static long startTime;
     private List<GHLineChart> charts;
     private Set<RealTimeDataType> mSupportedTypes = new HashSet<>();
+    public static OtherDeviceBluetoothManager otherDeviceBluetoothManager;
+    public static AcceptThread currentThread;
+    public static LabGarminData currentLabData;
+    public static ScheduledExecutorService fixedWriteScheduler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -89,6 +110,10 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
         setContentView(R.layout.activity_real_time);
         setTitle(R.string.title_real_time);
         setChartToolbar();
+
+        currentLabData = new LabGarminData();
+        otherDeviceBluetoothManager = new OtherDeviceBluetoothManager();
+        StartAcceptThread();
 
         hrChart = findViewById(R.id.hr_chart);
         hrvChart = findViewById(R.id.hrv_chart);
@@ -102,12 +127,40 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
         bodyBatteryChart = findViewById(R.id.body_battery_chart);
         respirationChart = findViewById(R.id.respiration_chart);
 
-        if(savedInstanceState != null)
+        // Check directories.
+        File dir = new File("/storage/emulated/0/Download/GarminCompanionSdk");
+        if(!dir.exists())
         {
-            startTime = savedInstanceState.getLong(APP_START_TIME);
+            dir.mkdir();
+        }
+        dir = new File("/storage/emulated/0/Download/GarminCompanionSdk", "Files");
+        if(!dir.exists())
+        {
+            dir.mkdir();
+        }
+        dir = new File("/storage/emulated/0/Download/GarminCompanionSdk", "Settings");
+        if(!dir.exists())
+        {
+            dir.mkdir();
         }
 
-        startTime = (startTime == 0) ? System.currentTimeMillis() : startTime;
+        // Set default device.
+        try {
+            if(otherDeviceBluetoothManager.getSelectDevice() == null){
+                saveSelectedDevice("VIVE Focus 3");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+//        if(savedInstanceState != null)
+//        {
+//            startTime = savedInstanceState.getLong(APP_START_TIME);
+//        }
+//        startTime = (startTime == 0) ? System.currentTimeMillis() : startTime;
+
+        startTime = System.currentTimeMillis();
+
         charts = Arrays.asList(hrChart, hrvChart, stressChart, stepsChart, caloriesChart, intensityMinutesChart, floorsChart, accelerometerChart, spo2Chart, bodyBatteryChart, respirationChart);
 
         // create GH charts
@@ -124,6 +177,42 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
 
         // show the message
         showSnackbarMessage(R.string.all_charts_refreshed);
+    }
+
+    @Override
+    protected void onDestroy(){
+        super.onDestroy();
+        otherDeviceBluetoothManager.saveData = false;
+        if(otherDeviceBluetoothManager.connectingDevice){
+            LabGarminData l = new LabGarminData();
+            l.WriteData(System.currentTimeMillis(), "device_disconnect");
+        }
+        otherDeviceBluetoothManager.connectingDevice = false;
+        otherDeviceBluetoothManager.received_tag = "";
+        StopFixedWriteData();
+    }
+
+    public void StartAcceptThread(){
+        AcceptThread acceptThread = new AcceptThread();
+        currentThread = acceptThread;
+        acceptThread.start();
+    }
+
+    public static void StartFixedWriteData(){
+        fixedWriteScheduler = Executors.newScheduledThreadPool(1);
+
+        Runnable task = () -> {
+            currentLabData.WriteData(System.currentTimeMillis(), otherDeviceBluetoothManager.received_tag);
+        };
+        // set frequency of data writing
+        fixedWriteScheduler.scheduleAtFixedRate(task, 0, 1000 / 50, TimeUnit.MILLISECONDS);
+    }
+
+    public static void StopFixedWriteData(){
+        if(fixedWriteScheduler != null) {
+            boolean b = !fixedWriteScheduler.isShutdown();
+            if (b) fixedWriteScheduler.shutdown();
+        }
     }
 
     @Override
@@ -179,7 +268,9 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
     @Override
     public String provideLicenseString()
     {
-        return "<YOUR_LICENSE_HERE>";
+        //return "EoACppbfk71Mz2cjUKTjm6Zii61uYBG6fMzNtlqkmtH+l2yznHmLbn9mN6MwRnlbI+SrWvywImrPpHOMjFnyelpN7yRHYkP04/wDxFPJ9AJtgsnwPz/TblUome77s2R1COvjEFnkd+dV7qK0foaC6ZzqiR31XebjWmDVmfQlpVS4XjPhN5NI+AOy3aj5MlP/COPTHklHKNtyL2U8q+z8+vbCG8fixngGvbVa8MaE3a1Agv2xt7B/fqtZgGZes4iFklV67GgzrA4yjMLSOBZ4hxeRVyHVT5WiqTdfxkuGwgtrW/nUUI2zD9HCE3gfgr/dILhaKuaStApZqtFm/2kqCZTTiBiYmJaorjIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+        return "EoAClZP9y02pfyGW3rRNWrLZpzNP64YSGE2ZqjGyj0wTi+LBCQqPZ+IQ3Puczuxns6Xty5rlmToPsqQFBwQQVcPDmaMV4UOkxAtzf6/8/LOTUbwuZjMIhYAJ00oM9DaRSQ+420KqrPf9YWHOR1ZwiB6jFoL/AYiHZgOSNm+szDycl4IqbeTxfUvuYwDDVlsBVOC0+NSV4nMC706lNieT87/J1vSVQBMDB/qCdyJ9fzXITijNVimsfNimWQb+bM7+wTUr1euv7iM0SIDh0Cup82XXzseSS1gmdbnBU7TeH3EJ2FPvf+cj1cO0g1LkngB5jEkI+ROcJvv0Z+N7x7IUiiJImRiYuLr2yzIiCwECAwQFBgcICQoLKgkBAgMEBQcICQo=";
+
     }
 
     @Override
@@ -213,6 +304,18 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
         // inflates the chart menu
         getMenuInflater().inflate(R.menu.menu_charts, menu);
 
+        MenuItem selectDeviceItem = menu.findItem(R.id.select_device);
+
+        // 設定按鈕的點擊事件監聽器
+        selectDeviceItem.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem menuItem) {
+                // 點擊按鈕時執行的程式碼
+                showBluetoothDeviceList();
+                return true;
+            }
+        });
+
         for(RealTimeDataType queryType : RealTimeDataType.values())
         {
             if(mSupportedTypes == null || !mSupportedTypes.contains(queryType))
@@ -220,37 +323,37 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
                 switch(queryType)
                 {
                     case STEPS:
-                        menu.findItem(R.id.show_steps_chart).setEnabled(false);
+                        menu.findItem(R.id.show_steps_chart).setEnabled(true);
                         break;
                     case HEART_RATE_VARIABILITY:
-                        menu.findItem(R.id.show_hrv_chart).setEnabled(false);
+                        menu.findItem(R.id.show_hrv_chart).setEnabled(true);
                         break;
                     case CALORIES:
-                        menu.findItem(R.id.show_calories_chart).setEnabled(false);
+                        menu.findItem(R.id.show_calories_chart).setEnabled(true);
                         break;
                     case ASCENT:
-                        menu.findItem(R.id.show_floors_chart).setEnabled(false);
+                        menu.findItem(R.id.show_floors_chart).setEnabled(true);
                         break;
                     case INTENSITY_MINUTES:
-                        menu.findItem(R.id.show_intensity_minutes_chart).setEnabled(false);
+                        menu.findItem(R.id.show_intensity_minutes_chart).setEnabled(true);
                         break;
                     case HEART_RATE:
-                        menu.findItem(R.id.show_hr_chart).setEnabled(false);
+                        menu.findItem(R.id.show_hr_chart).setEnabled(true);
                         break;
                     case STRESS:
-                        menu.findItem(R.id.show_stress_chart).setEnabled(false);
+                        menu.findItem(R.id.show_stress_chart).setEnabled(true);
                         break;
                     case ACCELEROMETER:
-                        menu.findItem(R.id.show_accelerometer_chart).setEnabled(false);
+                        menu.findItem(R.id.show_accelerometer_chart).setEnabled(true);
                         break;
                     case SPO2:
-                        menu.findItem(R.id.show_spo2_chart).setEnabled(false);
+                        menu.findItem(R.id.show_spo2_chart).setEnabled(true);
                         break;
                     case RESPIRATION:
-                        menu.findItem(R.id.show_respiration_chart).setEnabled(false);
+                        menu.findItem(R.id.show_respiration_chart).setEnabled(true);
                         break;
                     case BODY_BATTERY:
-                        menu.findItem(R.id.show_body_battery_chart).setEnabled(false);
+                        menu.findItem(R.id.show_body_battery_chart).setEnabled(true);
                         break;
                 }
             }
@@ -261,6 +364,18 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch(item.getItemId()){
+            case R.id.select_device:
+                //changeSavingFlag();
+                return true;
+
+            case R.id.change_data_flag:
+                changeSavingFlag();
+                return true;
+
+            case R.id.check_message:
+                CheckBTMessage();
+                return true;
+
             case R.id.chart_refresh:
                 refreshCharts();
                 return true;
@@ -476,10 +591,87 @@ public class DataDisplayActivity extends HealthSdkActivity implements RealTimeDa
         outState.putLong(APP_START_TIME, startTime);
     }
 
+    @SuppressLint("MissingPermission")
+    private void showBluetoothDeviceList() {
+        PopupMenu popupMenu = new PopupMenu(this, findViewById(R.id.select_device));
+
+        Set<BluetoothDevice> pairedDevices = currentThread.getBondedDevices();
+        for (BluetoothDevice device : pairedDevices) {
+            popupMenu.getMenu().add(device.getName());
+        }
+
+        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem menuItem) {
+                String selectedDevice = menuItem.getTitle().toString();
+                try {
+                    saveSelectedDevice(selectedDevice);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                Toast.makeText(getBaseContext(), "Selected Device: " + selectedDevice, Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        });
+
+        popupMenu.show();
+    }
+
+    public void saveSelectedDevice(String selectedDevice) throws IOException {
+        File dir = new File("/storage/emulated/0/Download/GarminCompanionSdk/Settings");
+        if(!dir.exists())
+        {
+            dir.mkdir();
+        }
+        File file = new File(dir, "Device.txt");
+        FileWriter writer = new FileWriter(file, false);
+        writer.write(selectedDevice, 0, selectedDevice.length());
+        writer.flush();
+        writer.close();
+    }
+
+    /**
+     *  On clicking to change data saving flag.
+     */
+    public void changeSavingFlag(){
+        otherDeviceBluetoothManager.saveData = !otherDeviceBluetoothManager.saveData;
+        if(otherDeviceBluetoothManager.connectingDevice){
+            LabGarminData l = new LabGarminData();
+            l.WriteData(System.currentTimeMillis(), "device_disconnect");
+        }
+        otherDeviceBluetoothManager.connectingDevice = false;
+        otherDeviceBluetoothManager.received_tag = "";
+        if(otherDeviceBluetoothManager.saveData){
+            StartFixedWriteData();
+            Toast.makeText(getBaseContext(), "saving", Toast.LENGTH_SHORT).show();
+        }
+        else{
+            StopFixedWriteData();
+            Toast.makeText(getBaseContext(), "not saving", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+
+    /**
+     *  On clicking to check current bluetooth message.
+     */
+    @SuppressLint("MissingPermission")
+    public void CheckBTMessage(){
+        //check current tag
+        if(!otherDeviceBluetoothManager.received_tag.equals((""))){
+            Toast.makeText(getBaseContext(), otherDeviceBluetoothManager.received_message, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     /**
      * On clicking refresh, all charts will restart.
      */
     public void refreshCharts(){
+        StopFixedWriteData();
+        LabGarminData l = new LabGarminData();
+        l.WriteData(System.currentTimeMillis(), "device_disconnect");
+        currentThread.interrupt();
+
         Intent intent = getIntent();
         finish();
         startActivity(intent);

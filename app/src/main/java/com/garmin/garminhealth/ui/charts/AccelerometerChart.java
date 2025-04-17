@@ -7,6 +7,7 @@ import android.util.AttributeSet;
 
 import com.garmin.device.realtime.AccelerometerSample;
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -70,11 +71,14 @@ public class AccelerometerChart extends GHLineChart {
         {
             for(AccelerometerSample sample : ((RealTimeChartData)data).getAccelerometer().getAccelerometerSamples())
             {
-                ChartData xData = new ChartData(sample.getX(), updateTime - PROTECTED_StartTime);
+                DataDisplayActivity.currentLabData.UpdateData(
+                        "accelerometer", new int[]{sample.getX(), sample.getY(), sample.getZ()},
+                        System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+                ChartData xData = new ChartData(sample.getX(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
                 updateDataSet(xData, getContext().getString(R.string.x_axis_dataset));
-                ChartData yData = new ChartData(sample.getY(), updateTime - PROTECTED_StartTime);
+                ChartData yData = new ChartData(sample.getY(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
                 updateDataSet(yData, getContext().getString(R.string.y_axis_dataset));
-                ChartData zData = new ChartData(sample.getZ(), updateTime - PROTECTED_StartTime);
+                ChartData zData = new ChartData(sample.getZ(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
                 updateDataSet(zData, getContext().getString(R.string.z_axis_dataset));
                 updateGHChart(zData);
             }

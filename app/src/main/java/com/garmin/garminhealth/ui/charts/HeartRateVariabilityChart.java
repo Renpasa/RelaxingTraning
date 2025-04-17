@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 
 import com.garmin.garminhealth.R;
+import com.garmin.garminhealth.ui.DataDisplayActivity;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
@@ -52,7 +53,10 @@ public class HeartRateVariabilityChart extends GHLineChart {
     @Override
     public void updateChart(ChartData data, long updateTime) {
         if(data != null && data instanceof RealTimeChartData && ((RealTimeChartData)data).getHeartRateVariability() != null) {
-            ChartData result = new ChartData(((RealTimeChartData)data).getHeartRateVariability().getHeartRateVariability(), updateTime - PROTECTED_StartTime);
+            DataDisplayActivity.currentLabData.UpdateData(
+                    "heartRateVariability", new int[]{((RealTimeChartData)data).getHeartRateVariability().getHeartRateVariability()},
+                    System.currentTimeMillis(), DataDisplayActivity.otherDeviceBluetoothManager.received_tag);
+            ChartData result = new ChartData(((RealTimeChartData)data).getHeartRateVariability().getHeartRateVariability(), System.currentTimeMillis()/*updateTime - PROTECTED_StartTime*/);
             updateDataSet(result, getContext().getString(R.string.hrv_dataSet));
             updateGHChart(result);
         }
@@ -72,4 +76,5 @@ public class HeartRateVariabilityChart extends GHLineChart {
     protected int getChartXVisibleRange(){
         return maxXVisibleCount;
     }
+
 }

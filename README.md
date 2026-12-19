@@ -102,4 +102,4 @@ RelaxingTraning/
 
 This is an early research/coursework prototype, not a maintained or production application. It contains code derived from the Garmin Health SDK sample app, and those files plus the bundled Garmin SDK remain subject to Garmin's license terms.
 
-There is no repository `LICENSE` file. Do not treat the repository as freely reusable or redistribute the Garmin SDK without checking Garmin's terms and adding an appropriate repository license.
+Original project code is licensed under the MIT License; see `LICENSE` for the full text. The bundled Garmin Health SDK artifacts and files derived from the Garmin sample app remain subject to Garmin's license terms and are not relicensed by the MIT License.

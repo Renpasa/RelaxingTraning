@@ -1,38 +1,37 @@
-# Gradle 快取與編譯輸出
-.gradle/               # Gradle wrapper 快取與中介檔案&#8203;:contentReference[oaicite:1]{index=1}
-build/                 # 各模組的 build 目錄（含 app/build/）&#8203;:contentReference[oaicite:2]{index=2}
+# Gradle
+.gradle/
+build/
+app/build/
+
 # Android Studio / IntelliJ IDEA
-.idea/                 # IDE 設定資料夾&#8203;:contentReference[oaicite:3]{index=3}
-*.iml                  # 模組檔案 (Module files)&#8203;:contentReference[oaicite:4]{index=4}
-# （可視需求保留 code style 或 run configurations）
-# SDK 與本地屬性
-local.properties       # Android SDK 路徑等本機設定&#8203;:contentReference[oaicite:5]{index=5}
+.idea/
+*.iml
+*.ipr
+*.iws
 
-# 憑證與金鑰
-*.jks                  # Java Keystore files (app signing)&#8203;:contentReference[oaicite:6]{index=6}
-*.keystore             # 另一種 keystore 格式&#8203;:contentReference[oaicite:7]{index=7}
-# 日誌檔
-*.log                  # Build / Runtime logs&#8203;:contentReference[oaicite:8]{index=8}
+# Local Android SDK configuration
+local.properties
 
-# Android Studio Captures
-captures/              # Profiler 快照資料夾&#8203;:contentReference[oaicite:9]{index=9}
+# Signing and secrets
+*.jks
+*.keystore
+*.p12
+google-services.json
+crashlytics-build.properties
 
-# C/C++ Native Build
-.externalNativeBuild/  # 外部 Native build 輸出&#8203;:contentReference[oaicite:10]{index=10}
-.cxx/                  # Clang 產生的中介檔案&#8203;:contentReference[oaicite:11]{index=11}
+# Build outputs and logs
+*.apk
+*.ap_*
+*.dex
+*.class
+*.log
 
-# 其他產出
-*.apk                  # Compiled APKs&#8203;:contentReference[oaicite:12]{index=12}
-output.json            # Build inspector 輸出&#8203;:contentReference[oaicite:13]{index=13}
-*.hprof                # Android heap dumps&#8203;:contentReference[oaicite:14]{index=14}
-# Google / Firebase services
-google-services.json   # API 金鑰與專案設定檔&#8203;:contentReference[oaicite:15]{index=15}
+# Android Studio captures
+captures/
+.externalNativeBuild/
+.cxx/
 
-# Crashlytics
-crashlytics-build.properties  # Firebase Crashlytics 設定&#8203;:contentReference[oaicite:16]{index=16}
-# macOS
-**/.DS_Store          # Finder metadata&#8203;:contentReference[oaicite:17]{index=17}
-
-# Windows
-Thumbs.db             # Explorer 縮圖快取&#8203;:contentReference[oaicite:18]{index=18}
-Desktop.ini           # 資料夾設定檔&#8203;:contentReference[oaicite:19]{index=19}
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
